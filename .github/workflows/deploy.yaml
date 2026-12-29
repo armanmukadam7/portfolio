@@ -34,7 +34,7 @@ jobs:
 
       - name: Build static export
         env:
-          NEXT_PUBLIC_BASE_PATH: /my_portfolio
+          NEXT_PUBLIC_BASE_PATH: /portfolio
         run: npm run build
 
       - name: Disable Jekyll
