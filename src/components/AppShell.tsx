@@ -43,9 +43,27 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
   "/contact": "Contact | Arman Mukadam",
 };
 
-export function normalizeAppRoute(path: string | null | undefined): AppRoute | null {
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
+
+function stripBasePath(path: string | null | undefined): string {
   if (!path) return "/";
-  const clean = path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
+  if (BASE_PATH && (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`))) {
+    return path.slice(BASE_PATH.length) || "/";
+  }
+  return path;
+}
+
+function withBasePath(route: AppRoute): string {
+  if (route === "/") return BASE_PATH ? `${BASE_PATH}/` : "/";
+  return `${BASE_PATH}${route}/`;
+}
+
+export function normalizeAppRoute(path: string | null | undefined): AppRoute | null {
+  const unprefixed = stripBasePath(path);
+  const clean =
+    unprefixed.length > 1 && unprefixed.endsWith("/")
+      ? unprefixed.slice(0, -1)
+      : unprefixed;
   switch (clean) {
     case "/":
     case "/cases":
@@ -119,8 +137,11 @@ export const AppLink = memo(function AppLink({
     [href, navigate, onClick, rest.target]
   );
 
+  const knownHref = normalizeAppRoute(href);
+  const resolvedHref = knownHref ? withBasePath(knownHref) : href;
+
   return (
-    <a href={href} onClick={handleClick} {...rest}>
+    <a href={resolvedHref} onClick={handleClick} {...rest}>
       {children}
     </a>
   );
@@ -168,7 +189,8 @@ function renderRouteView(route: AppRoute) {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() || "/";
+  const rawPathname = usePathname() || "/";
+  const pathname = stripBasePath(rawPathname);
   const [activeRoute, setActiveRoute] = useState<string>(pathname);
   // Keep visited views mounted (hidden when inactive) so switching back is <1ms and preserves filter/scroll state
   const [mountedRoutes, setMountedRoutes] = useState<AppRoute[]>(() => {
@@ -189,7 +211,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Sync with browser Back / Forward buttons
   useEffect(() => {
     const onPopState = () => {
-      const next = window.location.pathname || "/";
+      const next = stripBasePath(window.location.pathname || "/");
       const known = normalizeAppRoute(next);
       activeRouteRef.current = next;
       setActiveRoute(next);
@@ -229,8 +251,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
     setActiveRoute(known);
 
-    if (window.location.pathname !== known) {
-      window.history.pushState(null, "", known);
+    const targetUrl = withBasePath(known);
+    if (window.location.pathname !== targetUrl) {
+      window.history.pushState(null, "", targetUrl);
     }
     document.title = ROUTE_TITLES[known];
     window.scrollTo({ top: 0, behavior: "instant" });

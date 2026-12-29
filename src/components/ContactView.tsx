@@ -15,7 +15,7 @@ export function ContactView() {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanEmail = email.trim();
@@ -28,22 +28,18 @@ export function ContactView() {
 
     setSending(true);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: cleanName,
-          email: cleanEmail,
-          message: cleanMessage,
-        }),
-      });
-      if (!res.ok) throw new Error("Failed");
+      const subject = `Portfolio Inquiry from ${cleanName}`;
+      const body = `${cleanMessage}\n\n—\n${cleanName}\n${cleanEmail}`;
+      const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
+        subject
+      )}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
       setName("");
       setEmail("");
       setMessage("");
-      notify("Message sent to Arman");
+      notify("Opening email draft to Arman");
     } catch {
-      notify("Could not send right now — try Email or Call", "warn");
+      notify("Could not open email — try Email or Call", "warn");
     } finally {
       setSending(false);
     }
