@@ -45,6 +45,12 @@ export function ContactView() {
 
     setSending(true);
     try {
+      const submittedAt = new Intl.DateTimeFormat("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Asia/Kolkata",
+      }).format(new Date());
+
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
@@ -53,11 +59,14 @@ export function ContactView() {
         },
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
-          subject: `Portfolio Inquiry from ${cleanName}`,
-          from_name: "Arman Mukadam Portfolio",
-          name: cleanName,
-          email: cleanEmail,
-          message: cleanMessage,
+          subject: `New Portfolio Inquiry — ${cleanName}`,
+          from_name: `${cleanName} (Portfolio)`,
+          replyto: cleanEmail,
+          Name: cleanName,
+          Email: cleanEmail,
+          "Role / Project Brief": cleanMessage,
+          "Submitted (IST)": submittedAt,
+          Source: "armanmukadam7.github.io/portfolio/contact",
           botcheck: "",
         }),
       });
