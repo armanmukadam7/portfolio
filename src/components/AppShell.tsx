@@ -22,21 +22,33 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { OverviewView } from "@/components/OverviewView";
 
-const CasesView = dynamic(() =>
-  import("@/components/CasesView").then((mod) => mod.CasesView)
-);
-const PlaybookView = dynamic(() =>
-  import("@/components/PlaybookView").then((mod) => mod.PlaybookView)
-);
-const ExperienceView = dynamic(() =>
-  import("@/components/ExperienceView").then((mod) => mod.ExperienceView)
-);
-const ToolkitView = dynamic(() =>
-  import("@/components/ToolkitView").then((mod) => mod.ToolkitView)
-);
-const ContactView = dynamic(() =>
-  import("@/components/ContactView").then((mod) => mod.ContactView)
-);
+const loadCasesView = () =>
+  import("@/components/CasesView").then((mod) => mod.CasesView);
+const loadPlaybookView = () =>
+  import("@/components/PlaybookView").then((mod) => mod.PlaybookView);
+const loadExperienceView = () =>
+  import("@/components/ExperienceView").then((mod) => mod.ExperienceView);
+const loadToolkitView = () =>
+  import("@/components/ToolkitView").then((mod) => mod.ToolkitView);
+const loadContactView = () =>
+  import("@/components/ContactView").then((mod) => mod.ContactView);
+
+const CasesView = dynamic(loadCasesView);
+const PlaybookView = dynamic(loadPlaybookView);
+const ExperienceView = dynamic(loadExperienceView);
+const ToolkitView = dynamic(loadToolkitView);
+const ContactView = dynamic(loadContactView);
+
+let routesPrefetched = false;
+function prefetchRouteChunks() {
+  if (routesPrefetched) return;
+  routesPrefetched = true;
+  void loadCasesView();
+  void loadPlaybookView();
+  void loadExperienceView();
+  void loadToolkitView();
+  void loadContactView();
+}
 
 export type AppRoute =
   | "/home"
@@ -221,6 +233,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     activeRouteRef.current = activeRoute;
   }, [activeRoute]);
+
+  // Pre-warm lazy route chunks after first paint so mobile tab taps are instant (<1ms)
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(prefetchRouteChunks, { timeout: 1200 });
+      return () => {
+        win.cancelIdleCallback?.(id);
+      };
+    }
+
+    const id = window.setTimeout(prefetchRouteChunks, 250);
+    return () => {
+      window.clearTimeout(id);
+    };
+  }, []);
 
   // Normalize bare root URL ("/" or "/portfolio/") to "/home" cleanly without a reload
   useEffect(() => {

@@ -55,21 +55,15 @@ const MobileTabBar = memo(function MobileTabBar({
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] sm:hidden">
       <nav
         aria-label="Mobile Navigation"
-        className="ios-glass-heavy pointer-events-auto relative grid w-full max-w-[388px] grid-cols-5 rounded-full border p-1.5"
-        style={{
-          borderColor: "var(--separator-strong)",
-          boxShadow:
-            "0 12px 34px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08)",
-        }}
+        className="liquid-glass-nav pointer-events-auto relative grid w-full max-w-[388px] grid-cols-5 rounded-full p-1.5"
       >
-        {/* Sliding WhatsApp-style active pill */}
+        {/* Sliding WhatsApp / iOS 26 Liquid Glass active pill */}
         <span
           aria-hidden="true"
-          className="mobile-tab-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full"
+          className="mobile-tab-indicator liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full"
           style={{
             width: "calc((100% - 12px) / 5)",
             transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,
-            backgroundColor: "var(--accent-blue-soft)",
             opacity: showIndicator ? 1 : 0,
           }}
         />
