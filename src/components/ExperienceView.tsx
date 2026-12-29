@@ -14,8 +14,8 @@ export function ExperienceView() {
             Track Record
           </div>
           <h1 className="t-section mb-2">Experience.</h1>
-          <p className="t-subhead max-w-[600px]">
-            Hands-on leadership across release operations, UAT governance, Agile delivery, and cross-functional stakeholder alignment.
+          <p className="t-subhead max-w-[640px]">
+            End-to-end project management and cross-functional delivery across distributed teams — owning scope, sprint execution, stakeholder alignment, and predictable launches.
           </p>
         </div>
 

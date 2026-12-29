@@ -18,7 +18,7 @@ export const DynamicIsland = memo(function DynamicIsland({
 }) {
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-3 z-[2000] flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-[max(88px,calc(env(safe-area-inset-bottom,0px)+80px))] z-[2000] flex justify-center px-4 sm:bottom-6"
       role="status"
       aria-live="polite"
     >
@@ -26,12 +26,17 @@ export const DynamicIsland = memo(function DynamicIsland({
         {notice && (
           <m.div
             key={notice.id}
-            initial={{ opacity: 0, y: -22, scale: 0.76 }}
+            initial={{ opacity: 0, y: 20, scale: 0.86 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -16, scale: 0.82 }}
+            exit={{ opacity: 0, y: 14, scale: 0.9 }}
             transition={{ duration: 0.42, ease: IOS_EASE }}
-            className="inline-flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full px-4.5 py-2.5 text-[14px] font-medium tracking-[-0.014em] text-white shadow-[0_16px_40px_rgba(0,0,0,0.36)] ring-1 ring-white/15"
-            style={{ backgroundColor: "var(--bg-island)" }}
+            className="inline-flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border px-4.5 py-2.5 text-[14px] font-medium tracking-[-0.014em] backdrop-blur-xl"
+            style={{
+              backgroundColor: "var(--bg-island)",
+              color: "var(--island-text)",
+              borderColor: "var(--island-border)",
+              boxShadow: "var(--island-shadow)",
+            }}
           >
             <span
               className="h-2 w-2 shrink-0 rounded-full"

@@ -82,7 +82,7 @@ const MobileTabBar = memo(function MobileTabBar({
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className="relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[10px] leading-none transition-colors duration-150 active:scale-95"
+              className="relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] leading-none transition-colors duration-150 active:scale-95"
               style={{ color, fontWeight: active ? 600 : 500 }}
             >
               <Icon size={19} strokeWidth={active ? 2.35 : 1.9} />
@@ -120,13 +120,13 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
   return (
     <>
       <header
-        className="ios-glass sticky top-0 z-50 h-[52px] border-b"
+        className="ios-glass sticky top-0 z-50 h-[56px] border-b"
         style={{ borderColor: "var(--separator)" }}
       >
         <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
           <AppLink
             href="/"
-            className="inline-flex items-center gap-2.5 text-[16.5px] font-bold tracking-[-0.03em]"
+            className="inline-flex items-center gap-2.5 text-[17.5px] font-bold tracking-[-0.03em]"
             style={{ fontFamily: "var(--font-display)" }}
           >
             <span
@@ -146,7 +146,7 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className="text-[13.5px] font-medium tracking-[-0.01em] transition-colors duration-150 hover:opacity-100"
+                  className="text-[15px] font-medium tracking-[-0.012em] transition-colors duration-150 hover:opacity-100"
                   style={{
                     color: active
                       ? "var(--label-primary)"
@@ -182,8 +182,13 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
 
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-full left-1/2 z-50 mt-2 hidden -translate-x-1/2 origin-top translate-y-1.5 scale-95 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-[0_8px_20px_rgba(0,0,0,0.22)] ring-1 ring-white/10 will-change-[transform,opacity] transition-[opacity,transform] duration-200 ease-out peer-hover:translate-y-0 peer-hover:scale-100 peer-hover:opacity-100 peer-focus-visible:translate-y-0 peer-focus-visible:scale-100 peer-focus-visible:opacity-100 sm:block"
-                style={{ backgroundColor: "var(--bg-island)" }}
+                className="pointer-events-none absolute top-full left-1/2 z-50 mt-2 hidden -translate-x-1/2 origin-top translate-y-1.5 scale-95 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] font-medium opacity-0 backdrop-blur-xl will-change-[transform,opacity] transition-[opacity,transform] duration-200 ease-out peer-hover:translate-y-0 peer-hover:scale-100 peer-hover:opacity-100 peer-focus-visible:translate-y-0 peer-focus-visible:scale-100 peer-focus-visible:opacity-100 sm:block"
+                style={{
+                  backgroundColor: "var(--bg-island)",
+                  color: "var(--island-text)",
+                  borderColor: "var(--island-border)",
+                  boxShadow: "var(--island-shadow)",
+                }}
               >
                 {theme === "dark"
                   ? "Switch to Light Mode"
@@ -194,7 +199,7 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
             <button
               type="button"
               onClick={handleLetsTalk}
-              className="tap-press cursor-pointer rounded-full px-4 py-2 text-[13.5px] font-medium leading-none tracking-[-0.014em] text-white"
+              className="tap-press cursor-pointer rounded-full px-4.5 py-2.5 text-[14.5px] font-medium leading-none tracking-[-0.014em] text-white"
               style={{ backgroundColor: "var(--accent-blue)" }}
             >
               Let&apos;s Talk
