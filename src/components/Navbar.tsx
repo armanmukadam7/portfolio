@@ -57,16 +57,21 @@ const MobileTabBar = memo(function MobileTabBar({
         aria-label="Mobile Navigation"
         className="liquid-glass-nav pointer-events-auto relative grid w-full max-w-[388px] grid-cols-5 rounded-full p-1.5"
       >
-        {/* Sliding WhatsApp / iOS 26 Liquid Glass active pill */}
+        {/* Sliding WhatsApp / iOS 26 Liquid Glass active lens */}
         <span
           aria-hidden="true"
-          className="mobile-tab-indicator liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full"
+          className="mobile-tab-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5"
           style={{
             width: "calc((100% - 12px) / 5)",
             transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,
             opacity: showIndicator ? 1 : 0,
           }}
-        />
+        >
+          <span
+            key={activeIndex}
+            className="liquid-glass-pill block h-full w-full rounded-full"
+          />
+        </span>
 
         {MOBILE_TABS.map(({ href, label, Icon }) => {
           const active = isRouteActive(activePath, href);
@@ -82,7 +87,12 @@ const MobileTabBar = memo(function MobileTabBar({
               className="relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] leading-none transition-colors duration-150 active:scale-95"
               style={{ color, fontWeight: active ? 600 : 500 }}
             >
-              <Icon size={19} strokeWidth={active ? 2.35 : 1.9} />
+              <Icon
+                key={active ? "active" : "idle"}
+                size={19}
+                strokeWidth={active ? 2.35 : 1.9}
+                className={active ? "tab-icon-pop" : undefined}
+              />
               <span className="inline-grid place-items-center">
                 <span
                   aria-hidden="true"
