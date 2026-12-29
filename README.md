@@ -1,75 +1,21 @@
-# React + TypeScript + Vite
+# Arman Mukadam — Apple / iOS-Style Project Manager Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Built with **Next.js 16.5 (App Router + Turbopack) + Tailwind CSS v4 + Motion + Vaul**.
 
-Currently, two official plugins are available:
+## Highlights
+- **Exact iOS Motion Curve:** Uses `cubic-bezier(0.32, 0.72, 0, 1)` across sheets, segmented controls, Dynamic Island notices, card hover lifts, and scroll reveals.
+- **Interactive Keynote Hero:** Switch between **Executive Snapshot**, **Delivery Radar**, and **Core Strengths** using a spring-animated iOS Segmented Control (`layoutId`).
+- **Swipeable Vaul iOS Case Study Sheets:** Tap any case study to inspect outcomes, execution steps, risks mitigated, and tools inside a native `UISheetPresentationController`-style drawer (`shouldScaleBackground`).
+- **Interactive 4-Phase PM Playbook:** Toggle `Discover → Plan → Execute → Ship` to show hiring managers your exact artifacts and exit criteria.
+- **1-Tap Apple Contact Card (`.vcf`) & Contact Drawer:** Lets recruiters save your details directly to iPhone/Mac Contacts or send a message via `/api/contact`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+## Quick Start
+```bash
+npm install
+npm run dev
 ```
+Open [http://localhost:3000](http://localhost:3000).
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+## Easy 2-Minute Customization
+All personal details, email, LinkedIn URL, metrics, experience, skills, and case studies live in a single file:
+- `src/data/portfolio.ts`

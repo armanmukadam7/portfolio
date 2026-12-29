@@ -1,0 +1,257 @@
+"use client";
+
+import { useState } from "react";
+import { ExternalLink, Mail, MapPin, Phone, Send } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
+import { useContactAction, useToast } from "@/components/AppShell";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function ContactView() {
+  const notify = useToast();
+  const openContactAction = useContactAction();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+
+    if (!cleanName || !EMAIL_RE.test(cleanEmail) || cleanMessage.length < 6) {
+      notify("Fill in name, valid email & a short note", "warn");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          message: cleanMessage,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setName("");
+      setEmail("");
+      setMessage("");
+      notify("Message sent to Arman");
+    } catch {
+      notify("Could not send right now — try Email or Call", "warn");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <section className="py-10 sm:py-14">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
+        <div className="mb-8">
+          <div
+            className="mb-2 text-[12.5px] font-semibold tracking-[0.055em] uppercase"
+            style={{ color: "var(--accent-blue)" }}
+          >
+            Get in Touch
+          </div>
+          <h1 className="t-section mb-2">Connect with {PROFILE.name}.</h1>
+          <p className="t-subhead max-w-[600px]">
+            Available for Project Manager, Technical PM, and Delivery Lead roles in Mumbai / Thane or remote. Usually responds within 24 hours.
+          </p>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
+          {/* Quick Actions & Info */}
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            <div
+              className="rounded-[26px] p-6"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                boxShadow: "var(--shadow-sm)",
+              }}
+            >
+              <div
+                className="mb-3 flex items-center gap-2 text-[14px] font-medium"
+                style={{ color: "var(--label-secondary)" }}
+              >
+                <MapPin size={16} style={{ color: "var(--accent-blue)" }} />
+                <span>{PROFILE.location}</span>
+              </div>
+
+              <div className="mb-5 text-[15px] font-semibold">
+                {PROFILE.availability}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => openContactAction("call")}
+                  className="tap-press flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
+                  style={{ backgroundColor: "var(--bg-secondary)" }}
+                >
+                  <Phone size={17} style={{ color: "var(--accent-green)" }} />
+                  <span>Call</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openContactAction("email")}
+                  className="tap-press flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
+                  style={{ backgroundColor: "var(--bg-secondary)" }}
+                >
+                  <Mail size={17} style={{ color: "var(--accent-blue)" }} />
+                  <span>Email</span>
+                </button>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tap-press flex flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
+                  style={{ backgroundColor: "var(--bg-secondary)" }}
+                >
+                  <ExternalLink size={17} style={{ color: "var(--accent-indigo)" }} />
+                  <span>LinkedIn</span>
+                </a>
+              </div>
+            </div>
+
+            <div
+              className="surface-dark flex flex-1 flex-col justify-center space-y-5 rounded-[26px] p-6 text-white"
+              style={{ boxShadow: "var(--shadow-sm)" }}
+            >
+              <button
+                type="button"
+                onClick={() => openContactAction("call")}
+                className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
+              >
+                <div className="mb-1 text-[11.5px] font-semibold tracking-[0.06em] text-[#30d158] uppercase">
+                  Direct Call
+                </div>
+                <div className="tabular-nums text-[17px] font-semibold">
+                  {PROFILE.phone}
+                </div>
+              </button>
+
+              <div className="border-t border-white/12 pt-4">
+                <button
+                  type="button"
+                  onClick={() => openContactAction("email")}
+                  className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
+                >
+                  <div className="mb-1 text-[11.5px] font-semibold tracking-[0.06em] text-[#2997ff] uppercase">
+                    Direct Email
+                  </div>
+                  <div className="break-all text-[17px] font-semibold">
+                    {PROFILE.email}
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Clean Borderless Contact Form */}
+          <div
+            className="rounded-[26px] p-6 sm:p-8 lg:col-span-7"
+            style={{
+              backgroundColor: "var(--bg-elevated)",
+              boxShadow: "var(--shadow-sm)",
+            }}
+          >
+            <div className="mb-6">
+              <h2 className="t-title mb-1">Send a Message</h2>
+              <p
+                className="text-[14px]"
+                style={{ color: "var(--label-secondary)" }}
+              >
+                Share a quick note about the role, team, or launch timeline.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4.5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="pm-contact-name"
+                    className="mb-1.5 block text-[13px] font-medium"
+                    style={{ color: "var(--label-secondary)" }}
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="pm-contact-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    maxLength={120}
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="pm-contact-email"
+                    className="mb-1.5 block text-[13px] font-medium"
+                    style={{ color: "var(--label-secondary)" }}
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="pm-contact-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    maxLength={200}
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="w-full rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="pm-contact-msg"
+                  className="mb-1.5 block text-[13px] font-medium"
+                  style={{ color: "var(--label-secondary)" }}
+                >
+                  Role / Project Brief
+                </label>
+                <textarea
+                  id="pm-contact-msg"
+                  name="message"
+                  rows={5}
+                  maxLength={4000}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Tell me about the role, team, or initiative you'd like to discuss..."
+                  className="w-full resize-none rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] leading-relaxed outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={sending}
+                className="tap-press inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3.5 text-[15.5px] font-semibold text-white disabled:opacity-60"
+                style={{ backgroundColor: "var(--accent-blue)" }}
+              >
+                <Send size={15} />
+                {sending ? "Sending..." : "Send Message"}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

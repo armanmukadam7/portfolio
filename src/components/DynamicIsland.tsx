@@ -1,0 +1,55 @@
+"use client";
+
+import { memo } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
+import { IOS_EASE } from "@/lib/motion";
+
+export interface IslandNotice {
+  id: number;
+  message: string;
+  tone: "ok" | "warn";
+}
+
+export const DynamicIsland = memo(function DynamicIsland({
+  notice,
+}: {
+  notice: IslandNotice | null;
+}) {
+  return (
+    <div
+      className="pointer-events-none fixed inset-x-0 top-3 z-[2000] flex justify-center px-4"
+      role="status"
+      aria-live="polite"
+    >
+      <AnimatePresence mode="wait">
+        {notice && (
+          <m.div
+            key={notice.id}
+            initial={{ opacity: 0, y: -22, scale: 0.76 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.82 }}
+            transition={{ duration: 0.42, ease: IOS_EASE }}
+            className="inline-flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full px-4.5 py-2.5 text-[14px] font-medium tracking-[-0.014em] text-white shadow-[0_16px_40px_rgba(0,0,0,0.36)] ring-1 ring-white/15"
+            style={{ backgroundColor: "var(--bg-island)" }}
+          >
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{
+                backgroundColor:
+                  notice.tone === "warn"
+                    ? "var(--accent-orange)"
+                    : "var(--accent-green-ios)",
+                boxShadow:
+                  notice.tone === "warn"
+                    ? "0 0 10px rgba(255,149,0,0.85)"
+                    : "0 0 10px rgba(52,199,89,0.85)",
+              }}
+            />
+            <span className="truncate">{notice.message}</span>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+});
