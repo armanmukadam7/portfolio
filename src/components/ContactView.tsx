@@ -6,7 +6,12 @@ import { PROFILE } from "@/data/portfolio";
 import { useContactAction, useToast } from "@/components/AppShell";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const WEB3FORMS_ACCESS_KEY = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "").trim();
+const EMAILJS_SERVICE_ID = (process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? "").trim();
+const EMAILJS_TEMPLATE_ID = (process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID ?? "").trim();
+const EMAILJS_PUBLIC_KEY = (process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? "").trim();
+const HAS_EMAILJS = Boolean(
+  EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY
+);
 
 export function ContactView() {
   const notify = useToast();
@@ -30,7 +35,7 @@ export function ContactView() {
       return;
     }
 
-    if (!WEB3FORMS_ACCESS_KEY) {
+    if (!HAS_EMAILJS) {
       const subject = `Portfolio Inquiry from ${cleanName}`;
       const body = `${cleanMessage}\n\n—\n${cleanName}\n${cleanEmail}`;
       window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
@@ -45,33 +50,32 @@ export function ContactView() {
 
     setSending(true);
     try {
-      const submittedAt = new Intl.DateTimeFormat("en-IN", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "Asia/Kolkata",
-      }).format(new Date());
+      const submittedAt =
+        new Intl.DateTimeFormat("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: "Asia/Kolkata",
+        }).format(new Date()) + " IST";
 
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
-          subject: `New Portfolio Inquiry — ${cleanName}`,
-          from_name: `${cleanName} (Portfolio)`,
-          replyto: cleanEmail,
-          Name: cleanName,
-          Email: cleanEmail,
-          "Role / Project Brief": cleanMessage,
-          "Submitted (IST)": submittedAt,
-          Source: "armanmukadam7.github.io/portfolio/contact",
-          botcheck: "",
+          service_id: EMAILJS_SERVICE_ID,
+          template_id: EMAILJS_TEMPLATE_ID,
+          user_id: EMAILJS_PUBLIC_KEY,
+          template_params: {
+            name: cleanName,
+            email: cleanEmail,
+            message: cleanMessage,
+            submitted_at: submittedAt,
+            source: "armanmukadam7.github.io/portfolio/contact",
+          },
         }),
       });
-      const data = await res.json();
-      if (!res.ok || !data?.success) throw new Error("Failed");
+      if (!res.ok) throw new Error("Failed");
 
       setName("");
       setEmail("");
