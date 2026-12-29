@@ -50,32 +50,20 @@ export function CasesView() {
   );
 
   useEffect(() => {
-    let active = true;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
 
-    const preload = () => {
-      loadCaseStudyDrawer()
-        .then(() => {
-          prefetchedDrawer = true;
-          if (active) setDrawerMounted(true);
-        })
-        .catch(() => {});
-    };
-
     if (typeof win.requestIdleCallback === "function") {
-      const id = win.requestIdleCallback(preload, { timeout: 2000 });
+      const id = win.requestIdleCallback(prefetchDrawer, { timeout: 2000 });
       return () => {
-        active = false;
         win.cancelIdleCallback?.(id);
       };
     }
 
-    const id = window.setTimeout(preload, 800);
+    const id = window.setTimeout(prefetchDrawer, 800);
     return () => {
-      active = false;
       window.clearTimeout(id);
     };
   }, []);

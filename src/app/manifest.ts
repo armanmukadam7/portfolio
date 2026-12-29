@@ -10,9 +10,16 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Arman PM",
     description:
       "Apple-grade Project Manager portfolio showcasing cross-functional delivery, Agile execution, release governance, and product launches.",
-    start_url: `${basePath}/`,
+    start_url: `${basePath}/home`,
     display: "standalone",
     background_color: "#fbfbfd",
     theme_color: "#0071e3",
+    icons: [
+      {
+        src: `${basePath}/icon.svg`,
+        sizes: "any",
+        type: "image/svg+xml",
+      },
+    ],
   };
 }

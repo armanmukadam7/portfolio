@@ -6,6 +6,7 @@ import { PROFILE } from "@/data/portfolio";
 import { useContactAction, useToast } from "@/components/AppShell";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WEB3FORMS_ACCESS_KEY = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "").trim();
 
 export function ContactView() {
   const notify = useToast();
@@ -13,10 +14,13 @@ export function ContactView() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [botcheck, setBotcheck] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (botcheck) return;
+
     const cleanName = name.trim();
     const cleanEmail = email.trim();
     const cleanMessage = message.trim();
@@ -26,20 +30,46 @@ export function ContactView() {
       return;
     }
 
-    setSending(true);
-    try {
+    if (!WEB3FORMS_ACCESS_KEY) {
       const subject = `Portfolio Inquiry from ${cleanName}`;
       const body = `${cleanMessage}\n\n—\n${cleanName}\n${cleanEmail}`;
-      const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
+      window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
         subject
       )}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoUrl;
       setName("");
       setEmail("");
       setMessage("");
       notify("Opening email draft to Arman");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `Portfolio Inquiry from ${cleanName}`,
+          from_name: "Arman Mukadam Portfolio",
+          name: cleanName,
+          email: cleanEmail,
+          message: cleanMessage,
+          botcheck: "",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) throw new Error("Failed");
+
+      setName("");
+      setEmail("");
+      setMessage("");
+      notify("Message sent to Arman");
     } catch {
-      notify("Could not open email — try Email or Call", "warn");
+      notify("Could not send right now — try Email or Call", "warn");
     } finally {
       setSending(false);
     }
@@ -55,9 +85,9 @@ export function ContactView() {
           >
             Get in Touch
           </div>
-          <h1 className="t-section mb-2">Connect with {PROFILE.name}.</h1>
+          <h1 className="t-section mb-2">Connect with me.</h1>
           <p className="t-subhead max-w-[600px]">
-            Available for Project Manager, Technical PM, and Delivery Lead roles in Mumbai / Thane or remote. Usually responds within 24 hours.
+            Open to PM, Technical PM &amp; Delivery Lead roles (Mumbai / Remote).
           </p>
         </div>
 
@@ -168,6 +198,17 @@ export function ContactView() {
             </div>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4.5">
+              {/* Honeypot spam protection */}
+              <input
+                type="checkbox"
+                name="botcheck"
+                tabIndex={-1}
+                autoComplete="off"
+                checked={botcheck}
+                onChange={(e) => setBotcheck(e.target.checked)}
+                className="hidden"
+                aria-hidden="true"
+              />
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label

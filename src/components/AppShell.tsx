@@ -10,6 +10,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 import { PROFILE } from "@/data/portfolio";
@@ -20,14 +21,25 @@ import {
 } from "@/components/ContactActionModal";
 import { Navbar } from "@/components/Navbar";
 import { OverviewView } from "@/components/OverviewView";
-import { CasesView } from "@/components/CasesView";
-import { PlaybookView } from "@/components/PlaybookView";
-import { ExperienceView } from "@/components/ExperienceView";
-import { ToolkitView } from "@/components/ToolkitView";
-import { ContactView } from "@/components/ContactView";
+
+const CasesView = dynamic(() =>
+  import("@/components/CasesView").then((mod) => mod.CasesView)
+);
+const PlaybookView = dynamic(() =>
+  import("@/components/PlaybookView").then((mod) => mod.PlaybookView)
+);
+const ExperienceView = dynamic(() =>
+  import("@/components/ExperienceView").then((mod) => mod.ExperienceView)
+);
+const ToolkitView = dynamic(() =>
+  import("@/components/ToolkitView").then((mod) => mod.ToolkitView)
+);
+const ContactView = dynamic(() =>
+  import("@/components/ContactView").then((mod) => mod.ContactView)
+);
 
 export type AppRoute =
-  | "/"
+  | "/home"
   | "/cases"
   | "/playbook"
   | "/experience"
@@ -35,7 +47,7 @@ export type AppRoute =
   | "/contact";
 
 const ROUTE_TITLES: Record<AppRoute, string> = {
-  "/": "Arman Mukadam | Project Manager Portfolio",
+  "/home": "Home | Arman Mukadam",
   "/cases": "Case Studies | Arman Mukadam",
   "/playbook": "Delivery Playbook | Arman Mukadam",
   "/experience": "Experience | Arman Mukadam",
@@ -54,8 +66,7 @@ function stripBasePath(path: string | null | undefined): string {
 }
 
 function withBasePath(route: AppRoute): string {
-  if (route === "/") return BASE_PATH ? `${BASE_PATH}/` : "/";
-  return `${BASE_PATH}${route}/`;
+  return `${BASE_PATH}${route}`;
 }
 
 export function normalizeAppRoute(path: string | null | undefined): AppRoute | null {
@@ -66,6 +77,8 @@ export function normalizeAppRoute(path: string | null | undefined): AppRoute | n
       : unprefixed;
   switch (clean) {
     case "/":
+    case "/home":
+      return "/home";
     case "/cases":
     case "/playbook":
     case "/experience":
@@ -99,7 +112,7 @@ interface InstantRouterValue {
 }
 
 const InstantRouterContext = createContext<InstantRouterValue>({
-  activeRoute: "/",
+  activeRoute: "/home",
   navigate: () => { },
 });
 
@@ -173,7 +186,7 @@ const SiteFooter = memo(function SiteFooter() {
 
 function renderRouteView(route: AppRoute) {
   switch (route) {
-    case "/":
+    case "/home":
       return <OverviewView />;
     case "/cases":
       return <CasesView />;
@@ -191,7 +204,8 @@ function renderRouteView(route: AppRoute) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const rawPathname = usePathname() || "/";
   const pathname = stripBasePath(rawPathname);
-  const [activeRoute, setActiveRoute] = useState<string>(pathname);
+  const initialRoute = normalizeAppRoute(pathname) ?? pathname;
+  const [activeRoute, setActiveRoute] = useState<string>(initialRoute);
   // Keep visited views mounted (hidden when inactive) so switching back is <1ms and preserves filter/scroll state
   const [mountedRoutes, setMountedRoutes] = useState<AppRoute[]>(() => {
     const initial = normalizeAppRoute(pathname);
@@ -202,17 +216,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     null
   );
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const activeRouteRef = useRef<string>(pathname);
+  const activeRouteRef = useRef<string>(initialRoute);
 
   useEffect(() => {
     activeRouteRef.current = activeRoute;
   }, [activeRoute]);
 
+  // Normalize bare root URL ("/" or "/portfolio/") to "/home" cleanly without a reload
+  useEffect(() => {
+    const current = stripBasePath(window.location.pathname || "/");
+    if (current === "/" || current === "") {
+      const targetUrl = withBasePath("/home");
+      window.history.replaceState(null, "", targetUrl);
+      document.title = ROUTE_TITLES["/home"];
+      activeRouteRef.current = "/home";
+      setActiveRoute("/home");
+    }
+  }, []);
+
   // Sync with browser Back / Forward buttons
   useEffect(() => {
     const onPopState = () => {
-      const next = stripBasePath(window.location.pathname || "/");
-      const known = normalizeAppRoute(next);
+      const raw = stripBasePath(window.location.pathname || "/");
+      const known = normalizeAppRoute(raw);
+      const next = known ?? raw;
       activeRouteRef.current = next;
       setActiveRoute(next);
       if (known) {

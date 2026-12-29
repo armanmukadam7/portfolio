@@ -14,15 +14,18 @@ import { PROFILE } from "@/data/portfolio";
 import { AppLink, useContactAction, useInstantRouter } from "@/components/AppShell";
 import { useTheme } from "@/components/ThemeProvider";
 
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
+const PROFILE_AVATAR_SRC = `${BASE_PATH}/profile.jpg`;
+
 const DESKTOP_LINKS = [
-  { href: "/", label: "Home" },
+  { href: "/home", label: "Home" },
   { href: "/cases", label: "Case Studies" },
   { href: "/experience", label: "Experience" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
 const MOBILE_TABS = [
-  { href: "/", label: "Home", Icon: Home },
+  { href: "/home", label: "Home", Icon: Home },
   { href: "/cases", label: "Cases", Icon: Briefcase },
   { href: "/playbook", label: "Playbook", Icon: Compass },
   { href: "/experience", label: "Career", Icon: UserCheck },
@@ -30,7 +33,7 @@ const MOBILE_TABS = [
 ] as const;
 
 function isRouteActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
+  if (href === "/home") return pathname === "/" || pathname === "/home";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -125,16 +128,23 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
       >
         <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
           <AppLink
-            href="/"
+            href="/home"
             className="inline-flex items-center gap-2.5 text-[17.5px] font-bold tracking-[-0.03em]"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            <span
-              className="grid h-[27px] w-[27px] place-items-center rounded-[8px] text-[12px] font-bold text-white shadow-[0_2px_8px_rgba(0,113,227,0.34)]"
-              style={{ background: "linear-gradient(145deg, #0071e3, #5856d6)" }}
-            >
-              {PROFILE.initials}
-            </span>
+            <img
+              src={PROFILE_AVATAR_SRC}
+              alt={PROFILE.name}
+              width={32}
+              height={32}
+              decoding="async"
+              fetchPriority="high"
+              className="h-[32px] w-[32px] shrink-0 rounded-full border object-cover"
+              style={{
+                borderColor: "var(--separator-strong)",
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.14)",
+              }}
+            />
             <span>{PROFILE.name}</span>
           </AppLink>
 
