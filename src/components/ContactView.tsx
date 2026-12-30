@@ -45,6 +45,8 @@ function IOSSpinner({ size = 16 }: { size?: number }) {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INPUT_CLASS =
+  "w-full rounded-[14px] bg-(--bg-secondary) px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-(--label-tertiary) focus:bg-(--bg-input-focus) disabled:opacity-70";
 const EMAILJS_SERVICE_ID = (process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? "").trim();
 const EMAILJS_TEMPLATE_ID = (process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID ?? "").trim();
 const EMAILJS_PUBLIC_KEY = (process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? "").trim();
@@ -61,7 +63,7 @@ export function ContactView() {
   const [botcheck, setBotcheck] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (botcheck || sending) return;
 
@@ -281,7 +283,7 @@ export function ContactView() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)] disabled:opacity-70"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
@@ -304,7 +306,7 @@ export function ContactView() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="w-full rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)] disabled:opacity-70"
+                    className={INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -327,7 +329,7 @@ export function ContactView() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell me about the role, team, or initiative you'd like to discuss..."
-                  className="w-full resize-none rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] leading-relaxed outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)] disabled:opacity-70"
+                  className={`resize-none leading-relaxed ${INPUT_CLASS}`}
                 />
               </div>
 

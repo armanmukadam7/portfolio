@@ -13,18 +13,18 @@ const PHASE_IDS = ["Discover", "Plan", "Execute", "Ship"] as const;
 type PhaseId = (typeof PHASE_IDS)[number];
 
 export function PlaybookView() {
-  const [phaseId, setPhaseId] = useState<PhaseId>("Discover");
-  const [direction, setDirection] = useState(1);
+  const [{ phaseId, direction }, setPhaseState] = useState<{
+    phaseId: PhaseId;
+    direction: number;
+  }>({ phaseId: "Discover", direction: 1 });
 
-  const handlePhaseChange = useCallback(
-    (next: PhaseId) => {
-      setDirection(
-        PHASE_IDS.indexOf(next) >= PHASE_IDS.indexOf(phaseId) ? 1 : -1
-      );
-      setPhaseId(next);
-    },
-    [phaseId]
-  );
+  const handlePhaseChange = useCallback((next: PhaseId) => {
+    setPhaseState((prev) => ({
+      phaseId: next,
+      direction:
+        PHASE_IDS.indexOf(next) >= PHASE_IDS.indexOf(prev.phaseId) ? 1 : -1,
+    }));
+  }, []);
 
   const activePhase = useMemo(
     () => PLAYBOOK_PHASES.find((p) => p.id === phaseId) ?? PLAYBOOK_PHASES[0],

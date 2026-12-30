@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 import { PROFILE } from "@/data/portfolio";
 import { DynamicIsland, type IslandNotice } from "@/components/DynamicIsland";
+import { BASE_PATH, scheduleIdle } from "@/lib/utils";
 import {
   ContactActionModal,
   type ContactActionKind,
@@ -50,7 +51,7 @@ function prefetchRouteChunks() {
   void loadContactView();
 }
 
-export type AppRoute =
+type AppRoute =
   | "/home"
   | "/cases"
   | "/playbook"
@@ -67,8 +68,6 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
   "/contact": "Contact | Arman Mukadam",
 };
 
-const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
-
 function stripBasePath(path: string | null | undefined): string {
   if (!path) return "/";
   if (BASE_PATH && (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`))) {
@@ -81,7 +80,7 @@ function withBasePath(route: AppRoute): string {
   return `${BASE_PATH}${route}`;
 }
 
-export function normalizeAppRoute(path: string | null | undefined): AppRoute | null {
+function normalizeAppRoute(path: string | null | undefined): AppRoute | null {
   const unprefixed = stripBasePath(path);
   const clean =
     unprefixed.length > 1 && unprefixed.endsWith("/")
@@ -144,6 +143,9 @@ export const AppLink = memo(function AppLink({
 }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
   const { navigate } = useInstantRouter();
 
+  const knownHref = normalizeAppRoute(href);
+  const resolvedHref = knownHref ? withBasePath(knownHref) : href;
+
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       onClick?.(e);
@@ -158,16 +160,13 @@ export const AppLink = memo(function AppLink({
       ) {
         return;
       }
-      if (normalizeAppRoute(href)) {
+      if (knownHref) {
         e.preventDefault();
-        navigate(href);
+        navigate(knownHref);
       }
     },
-    [href, navigate, onClick, rest.target]
+    [knownHref, navigate, onClick, rest.target]
   );
-
-  const knownHref = normalizeAppRoute(href);
-  const resolvedHref = knownHref ? withBasePath(knownHref) : href;
 
   return (
     <a href={resolvedHref} onClick={handleClick} {...rest}>
@@ -234,29 +233,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeRouteRef = useRef<string>(initialRoute);
 
-  useEffect(() => {
-    activeRouteRef.current = activeRoute;
-  }, [activeRoute]);
-
   // Pre-warm lazy route chunks after first paint so mobile tab taps are instant (<1ms)
-  useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    if (typeof win.requestIdleCallback === "function") {
-      const id = win.requestIdleCallback(prefetchRouteChunks, { timeout: 1200 });
-      return () => {
-        win.cancelIdleCallback?.(id);
-      };
-    }
-
-    const id = window.setTimeout(prefetchRouteChunks, 250);
-    return () => {
-      window.clearTimeout(id);
-    };
-  }, []);
+  useEffect(() => scheduleIdle(prefetchRouteChunks, 1200, 250), []);
 
   // Normalize bare root URL ("/" or "/portfolio/") to "/home" cleanly without a reload
   useEffect(() => {

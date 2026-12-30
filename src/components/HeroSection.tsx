@@ -45,18 +45,17 @@ const CORE_STRENGTHS = [
 
 export const HeroSection = memo(function HeroSection() {
   const openContactAction = useContactAction();
-  const [activeTab, setActiveTab] = useState<HeroTab>("Executive Snapshot");
-  const [direction, setDirection] = useState(1);
+  const [{ tab: activeTab, direction }, setTabState] = useState<{
+    tab: HeroTab;
+    direction: number;
+  }>({ tab: "Executive Snapshot", direction: 1 });
 
-  const handleTabChange = useCallback(
-    (next: HeroTab) => {
-      setDirection(
-        HERO_TABS.indexOf(next) >= HERO_TABS.indexOf(activeTab) ? 1 : -1
-      );
-      setActiveTab(next);
-    },
-    [activeTab]
-  );
+  const handleTabChange = useCallback((next: HeroTab) => {
+    setTabState((prev) => ({
+      tab: next,
+      direction: HERO_TABS.indexOf(next) >= HERO_TABS.indexOf(prev.tab) ? 1 : -1,
+    }));
+  }, []);
 
   const handleCall = useCallback(() => {
     openContactAction("call");

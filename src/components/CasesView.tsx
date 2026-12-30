@@ -4,11 +4,8 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import {
-  CASE_STUDIES,
-  type CaseCategory,
-  type CaseStudy,
-} from "@/data/portfolio";
+import { CASE_STUDIES, type CaseStudy } from "@/data/portfolio";
+import { scheduleIdle } from "@/lib/utils";
 import { CaseCard } from "@/components/CaseCard";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { TAB_SLIDE_VARIANTS } from "@/lib/motion";
@@ -34,43 +31,26 @@ function prefetchDrawer() {
 }
 
 export function CasesView() {
-  const [filter, setFilter] = useState<CaseFilter>("All");
-  const [direction, setDirection] = useState(1);
+  const [{ filter, direction }, setFilterState] = useState<{
+    filter: CaseFilter;
+    direction: number;
+  }>({ filter: "All", direction: 1 });
   const [selectedCase, setSelectedCase] = useState<CaseStudy | null>(null);
   const [drawerMounted, setDrawerMounted] = useState(false);
 
-  const handleFilterChange = useCallback(
-    (next: CaseFilter) => {
-      setDirection(
-        CASE_FILTERS.indexOf(next) >= CASE_FILTERS.indexOf(filter) ? 1 : -1
-      );
-      setFilter(next);
-    },
-    [filter]
-  );
-
-  useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    if (typeof win.requestIdleCallback === "function") {
-      const id = win.requestIdleCallback(prefetchDrawer, { timeout: 2000 });
-      return () => {
-        win.cancelIdleCallback?.(id);
-      };
-    }
-
-    const id = window.setTimeout(prefetchDrawer, 800);
-    return () => {
-      window.clearTimeout(id);
-    };
+  const handleFilterChange = useCallback((next: CaseFilter) => {
+    setFilterState((prev) => ({
+      filter: next,
+      direction:
+        CASE_FILTERS.indexOf(next) >= CASE_FILTERS.indexOf(prev.filter) ? 1 : -1,
+    }));
   }, []);
+
+  useEffect(() => scheduleIdle(prefetchDrawer, 2000, 800), []);
 
   const filteredCases = useMemo(() => {
     if (filter === "All") return CASE_STUDIES;
-    return CASE_STUDIES.filter((c) => c.category === (filter as CaseCategory));
+    return CASE_STUDIES.filter((c) => c.category === filter);
   }, [filter]);
 
   const handleSelectCase = useCallback((item: CaseStudy) => {

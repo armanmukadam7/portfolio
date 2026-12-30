@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useId } from "react";
 import type { CaseStudy } from "@/data/portfolio";
 
 /**
@@ -13,7 +13,7 @@ export const CaseVisual = memo(function CaseVisual({
   item: CaseStudy;
 }) {
   const [c1, c2, glow] = item.palette;
-  const uid = item.id.replace(/[^a-z0-9]/gi, "");
+  const uid = useId().replace(/[^a-z0-9]/gi, "");
 
   return (
     <svg

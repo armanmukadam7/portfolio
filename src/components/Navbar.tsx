@@ -11,10 +11,14 @@ import {
   UserCheck,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
-import { AppLink, useContactAction, useInstantRouter } from "@/components/AppShell";
+import {
+  AppLink,
+  useContactAction,
+  useInstantRouter,
+} from "@/components/AppShell";
 import { useTheme } from "@/components/ThemeProvider";
+import { BASE_PATH } from "@/lib/utils";
 
-const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
 const PROFILE_AVATAR_SRC = `${BASE_PATH}/profile.jpg`;
 
 const DESKTOP_LINKS = [
@@ -124,6 +128,9 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
     openContactAction("call");
   }, [openContactAction]);
 
+  const themeToggleLabel =
+    theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+
   return (
     <>
       <header
@@ -160,7 +167,7 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className="text-[15px] font-medium tracking-[-0.012em] transition-colors duration-150 hover:opacity-100"
+                  className="text-[15px] font-medium tracking-[-0.012em] transition-colors duration-150"
                   style={{
                     color: active
                       ? "var(--label-primary)"
@@ -178,11 +185,7 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
               <button
                 type="button"
                 onClick={handleToggle}
-                aria-label={
-                  theme === "dark"
-                    ? "Switch to Light Mode"
-                    : "Switch to Dark Mode"
-                }
+                aria-label={themeToggleLabel}
                 aria-pressed={theme === "dark"}
                 className="peer tap-press grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-full"
                 style={{ backgroundColor: "var(--bg-input)" }}
@@ -204,9 +207,7 @@ export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
                   boxShadow: "var(--island-shadow)",
                 }}
               >
-                {theme === "dark"
-                  ? "Switch to Light Mode"
-                  : "Switch to Dark Mode"}
+                {themeToggleLabel}
               </span>
             </div>
 

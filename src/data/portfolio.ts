@@ -3,7 +3,6 @@ export type CaseCategory = "Release & Ops" | "Product Launch" | "Process & Agile
 export interface CaseStudy {
   id: string;
   title: string;
-  subtitle: string;
   category: CaseCategory;
   duration: string;
   teamSize: string;
@@ -20,7 +19,7 @@ export interface CaseStudy {
   palette: [string, string, string];
 }
 
-export interface ExperienceItem {
+interface ExperienceItem {
   id: string;
   role: string;
   organization: string;
@@ -30,7 +29,7 @@ export interface ExperienceItem {
   tags: string[];
 }
 
-export interface PlaybookPhase {
+interface PlaybookPhase {
   id: "Discover" | "Plan" | "Execute" | "Ship";
   title: string;
   cadence: string;
@@ -41,9 +40,7 @@ export interface PlaybookPhase {
 
 export const PROFILE = {
   name: "Arman Mukadam",
-  initials: "AM",
   role: "Project Manager",
-  tagline: "Turning complex delivery into predictable launches.",
   subhead:
     "Driving cross-functional Agile delivery, release governance, and stakeholder alignment.",
   location: "Thane / Mumbai, India",
@@ -51,7 +48,6 @@ export const PROFILE = {
   email: "armannmukadam@gmail.com",
   phone: "+91 98200 00000",
   linkedin: "https://linkedin.com/in/armanmukadam",
-  resumeUrl: "#contact",
   heroMetrics: [
     { value: "96%", label: "On-Time Milestone Delivery" },
     { value: "18+", label: "Cross-Functional Releases Shipped" },
@@ -64,7 +60,6 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: "enterprise-uat-release-governance",
     title: "Multi-Project UAT & Release Governance",
-    subtitle: "Standardizing CI/CD sign-offs across 4 parallel web & backend streams",
     category: "Release & Ops",
     duration: "6 Months",
     teamSize: "14 Members (Dev, QA, Infra, Client)",
@@ -104,7 +99,6 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: "omnichannel-crm-webhook-rollout",
     title: "Omnichannel CRM & Webhook Integration Program",
-    subtitle: "End-to-end delivery of real-time lead routing and messaging automation",
     category: "Process & Agile",
     duration: "10 Weeks",
     teamSize: "9 Members (Product, Backend, Vendor, Ops)",
@@ -144,7 +138,6 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: "consumer-mobile-booking-launch",
     title: "Consumer Mobile Booking & Payments Launch",
-    subtitle: "0-to-1 product delivery for an iOS venue booking app with payment gateway",
     category: "Product Launch",
     duration: "14 Weeks",
     teamSize: "7 Members (iOS, Backend, UI/UX, QA)",
@@ -184,7 +177,6 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     id: "agile-delivery-ops-transformation",
     title: "Agile Ceremony & Stakeholder Reporting Overhaul",
-    subtitle: "Eliminating status-meeting fatigue with transparent KPI dashboards",
     category: "Process & Agile",
     duration: "8 Weeks",
     teamSize: "18 Members across 3 Pods",
