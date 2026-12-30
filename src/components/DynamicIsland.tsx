@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { IOS_EASE } from "@/lib/motion";
@@ -9,6 +10,7 @@ export interface IslandNotice {
   id: number;
   message: string;
   tone: "ok" | "warn";
+  icon?: "check";
 }
 
 export const DynamicIsland = memo(function DynamicIsland({
@@ -38,19 +40,28 @@ export const DynamicIsland = memo(function DynamicIsland({
               boxShadow: "var(--island-shadow)",
             }}
           >
-            <span
-              className="h-2 w-2 shrink-0 rounded-full"
-              style={{
-                backgroundColor:
-                  notice.tone === "warn"
-                    ? "var(--accent-orange)"
-                    : "var(--accent-green-ios)",
-                boxShadow:
-                  notice.tone === "warn"
-                    ? "0 0 10px rgba(255,149,0,0.85)"
-                    : "0 0 10px rgba(52,199,89,0.85)",
-              }}
-            />
+            {notice.icon === "check" ? (
+              <CheckCircle2
+                size={16}
+                strokeWidth={2.3}
+                className="shrink-0"
+                style={{ color: "var(--accent-green)" }}
+              />
+            ) : (
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{
+                  backgroundColor:
+                    notice.tone === "warn"
+                      ? "var(--accent-orange)"
+                      : "var(--accent-green-ios)",
+                  boxShadow:
+                    notice.tone === "warn"
+                      ? "0 0 10px rgba(255,149,0,0.85)"
+                      : "0 0 10px rgba(52,199,89,0.85)",
+                }}
+              />
+            )}
             <span className="truncate">{notice.message}</span>
           </m.div>
         )}

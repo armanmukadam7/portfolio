@@ -102,7 +102,11 @@ export function normalizeAppRoute(path: string | null | undefined): AppRoute | n
   }
 }
 
-type NotifyFn = (message: string, tone?: "ok" | "warn") => void;
+type NotifyFn = (
+  message: string,
+  tone?: "ok" | "warn",
+  icon?: IslandNotice["icon"]
+) => void;
 
 const ToastContext = createContext<NotifyFn>(() => { });
 
@@ -318,8 +322,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
-  const notify = useCallback<NotifyFn>((message, tone = "ok") => {
-    setNotice({ id: Date.now(), message, tone });
+  const notify = useCallback<NotifyFn>((message, tone = "ok", icon) => {
+    setNotice({ id: Date.now(), message, tone, icon });
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setNotice(null), 2800);
   }, []);

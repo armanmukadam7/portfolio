@@ -390,6 +390,20 @@ button {
   animation: pulseRing 2.2s cubic-bezier(0.32, 0.72, 0, 1) infinite;
 }
 
+@keyframes iosSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ios-spinner {
+  animation: iosSpin 0.85s steps(8, end) infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
