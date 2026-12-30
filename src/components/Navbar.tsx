@@ -78,7 +78,7 @@ const MobileTabBar = memo(function MobileTabBar({
           const active = isRouteActive(activePath, href);
           const color = active
             ? "var(--accent-blue)"
-            : "var(--label-secondary)";
+            : "var(--label-primary)";
 
           return (
             <AppLink
