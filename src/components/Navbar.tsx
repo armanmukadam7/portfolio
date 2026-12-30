@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   Briefcase,
   Compass,
@@ -10,8 +10,14 @@ import {
   Sun,
   UserCheck,
 } from "lucide-react";
+import { useMotionValue, useSpring, useTransform } from "motion/react";
+import * as m from "motion/react-m";
 import { PROFILE } from "@/data/portfolio";
-import { AppLink, useContactAction } from "@/components/AppShell";
+import {
+  AppLink,
+  useContactAction,
+  useNavigate,
+} from "@/components/AppShell";
 import { useTheme } from "@/components/ThemeProvider";
 import { BASE_PATH } from "@/lib/utils";
 
@@ -42,49 +48,214 @@ interface NavbarProps {
   onThemeToggled: (nextTheme: "light" | "dark") => void;
 }
 
+const TAB_COUNT = MOBILE_TABS.length;
+const DRAG_THRESHOLD_PX = 6;
+const PILL_SPRING = { stiffness: 430, damping: 30, mass: 0.78 } as const;
+const LENS_SPRING = { stiffness: 520, damping: 32, mass: 0.6 } as const;
+
 const MobileTabBar = memo(function MobileTabBar({
   activePath,
 }: {
   activePath: string;
 }) {
+  const navigate = useNavigate();
   const activeIndex = MOBILE_TABS.findIndex((t) =>
     isRouteActive(activePath, t.href)
   );
   const showIndicator = activeIndex >= 0;
 
+  const navRef = useRef<HTMLElement>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    rectLeft: number;
+    slotWidth: number;
+    active: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+  const suppressTimerRef = useRef<number | null>(null);
+
+  const [dragging, setDragging] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+
+  const targetSlotPct = useMotionValue(Math.max(0, activeIndex) * 100);
+  const springSlotPct = useSpring(targetSlotPct, PILL_SPRING);
+  const pillX = useTransform(springSlotPct, (v) => `${v}%`);
+
+  // Keep pill anchored to the active route whenever not actively scrubbing
+  useEffect(() => {
+    if (!dragging && activeIndex >= 0) {
+      targetSlotPct.set(activeIndex * 100);
+    }
+  }, [activeIndex, dragging, targetSlotPct]);
+
+  useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearSuppressSoon = useCallback(() => {
+    if (suppressTimerRef.current !== null) {
+      window.clearTimeout(suppressTimerRef.current);
+    }
+    suppressTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+      suppressTimerRef.current = null;
+    }, 80);
+  }, []);
+
+  const getSlotFromClientX = useCallback(
+    (clientX: number, rectLeft: number, slotWidth: number) => {
+      const raw = (clientX - rectLeft - 6) / slotWidth - 0.5;
+      const maxSlot = TAB_COUNT - 1;
+      // Gentle rubber-band past either end like native iOS 26 liquid glass
+      if (raw < 0) return raw * 0.16;
+      if (raw > maxSlot) return maxSlot + (raw - maxSlot) * 0.16;
+      return raw;
+    },
+    []
+  );
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (e.button !== 0 || !navRef.current) return;
+      const rect = navRef.current.getBoundingClientRect();
+      const slotWidth = (rect.width - 12) / TAB_COUNT;
+      if (slotWidth <= 0) return;
+
+      dragRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        rectLeft: rect.left,
+        slotWidth,
+        active: false,
+      };
+    },
+    []
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      const state = dragRef.current;
+      if (!state || e.pointerId !== state.pointerId) return;
+
+      if (!state.active) {
+        if (Math.abs(e.clientX - state.startX) < DRAG_THRESHOLD_PX) return;
+        state.active = true;
+        suppressClickRef.current = true;
+        navRef.current?.setPointerCapture(e.pointerId);
+        setDragging(true);
+      }
+
+      const slot = getSlotFromClientX(
+        e.clientX,
+        state.rectLeft,
+        state.slotWidth
+      );
+      targetSlotPct.set(slot * 100);
+
+      const snapped = Math.max(0, Math.min(TAB_COUNT - 1, Math.round(slot)));
+      setPreviewIndex((prev) => (prev === snapped ? prev : snapped));
+    },
+    [getSlotFromClientX, targetSlotPct]
+  );
+
+  const finishDrag = useCallback(
+    (e: React.PointerEvent<HTMLElement>, commit: boolean) => {
+      const state = dragRef.current;
+      if (!state || e.pointerId !== state.pointerId) return;
+      dragRef.current = null;
+
+      if (!state.active) return;
+
+      const slot = getSlotFromClientX(
+        e.clientX,
+        state.rectLeft,
+        state.slotWidth
+      );
+      const snapped = Math.max(0, Math.min(TAB_COUNT - 1, Math.round(slot)));
+
+      setDragging(false);
+      setPreviewIndex(null);
+      clearSuppressSoon();
+
+      if (commit) {
+        targetSlotPct.set(snapped * 100);
+        const target = MOBILE_TABS[snapped];
+        if (target) navigate(target.href);
+      } else if (activeIndex >= 0) {
+        targetSlotPct.set(activeIndex * 100);
+      }
+    },
+    [activeIndex, clearSuppressSoon, getSlotFromClientX, navigate, targetSlotPct]
+  );
+
+  const handleClickCapture = useCallback((e: React.MouseEvent<HTMLElement>) => {
+    if (!suppressClickRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    suppressClickRef.current = false;
+    if (suppressTimerRef.current !== null) {
+      window.clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = null;
+    }
+  }, []);
+
+  const highlightedIndex = dragging && previewIndex !== null ? previewIndex : activeIndex;
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] sm:hidden">
       <nav
+        ref={navRef}
         aria-label="Mobile Navigation"
-        className="liquid-glass-nav pointer-events-auto relative grid w-full max-w-[388px] grid-cols-5 rounded-full p-1.5"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(e) => finishDrag(e, true)}
+        onPointerCancel={(e) => finishDrag(e, false)}
+        onClickCapture={handleClickCapture}
+        className="liquid-glass-nav pointer-events-auto relative grid w-full max-w-[388px] grid-cols-5 rounded-full p-1.5 select-none"
       >
-        {/* Sliding WhatsApp / iOS 26 Liquid Glass active lens */}
-        <span
+        {/* Sliding WhatsApp / iOS 26 Liquid Glass active lens (tap spring + drag scrub) */}
+        <m.span
           aria-hidden="true"
-          className="mobile-tab-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5"
+          className="pointer-events-none absolute top-1 bottom-1 left-1.5 z-0"
           style={{
             width: "calc((100% - 12px) / 5)",
-            transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,
-            opacity: showIndicator ? 1 : 0,
+            x: pillX,
+            opacity: showIndicator || dragging ? 1 : 0,
           }}
         >
-          <span
-            key={activeIndex}
-            className="liquid-glass-pill block h-full w-full rounded-full"
-          />
-        </span>
+          <m.span
+            animate={{
+              scaleX: dragging ? 1.15 : 1,
+              scaleY: dragging ? 1.24 : 1,
+            }}
+            transition={LENS_SPRING}
+            className="block h-full w-full"
+          >
+            <span
+              key={dragging ? "drag" : activeIndex}
+              data-dragging={dragging ? "true" : undefined}
+              className="liquid-glass-pill block h-full w-full rounded-full"
+            />
+          </m.span>
+        </m.span>
 
-        {MOBILE_TABS.map(({ href, label, Icon }) => {
-          const active = isRouteActive(activePath, href);
+        {MOBILE_TABS.map(({ href, label, Icon }, idx) => {
+          const active = idx === highlightedIndex;
           const color = active
-            ? "var(--accent-blue)"
-            : "var(--label-primary)";
+            ? "var(--tab-active-fg)"
+            : "var(--tab-inactive-fg)";
 
           return (
             <AppLink
               key={href}
               href={href}
-              aria-current={active ? "page" : undefined}
+              draggable={false}
+              aria-current={idx === activeIndex ? "page" : undefined}
               className="relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] leading-none transition-colors duration-150 active:scale-95"
               style={{ color, fontWeight: active ? 600 : 500 }}
             >

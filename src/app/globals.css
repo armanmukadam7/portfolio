@@ -29,6 +29,8 @@
 
   /* Apple System Accents */
   --accent-blue: #0071e3;
+  --tab-active-fg: #000000;
+  --tab-inactive-fg: #2c2c2e;
   --accent-blue-soft: rgba(0, 113, 227, 0.10);
   --accent-green: #248a3d;
   --accent-green-ios: #34c759;
@@ -66,6 +68,8 @@
   --label-tertiary: #8e8e93;
 
   --accent-blue: #2997ff;
+  --tab-active-fg: #ffffff;
+  --tab-inactive-fg: #d1d1d6;
   --accent-blue-soft: rgba(41, 151, 255, 0.16);
   --accent-green: #30d158;
   --accent-green-ios: #30d158;
@@ -198,112 +202,167 @@ button {
   animation: pageEnter 140ms var(--ease-ios) both;
 }
 
-/* WhatsApp / iOS 26 Liquid Glass Floating Dock (frosted for contrast on light & dark cards) */
+/* WhatsApp / iOS 26 Liquid Glass Floating Dock
+ * Uses a single backdrop-filter layer on the dock (never nested inside the pill,
+ * which causes washed-out / broken compositing in WebKit & Chromium) plus a
+ * masked 1px diagonal specular gradient rim for authentic refractive glass edges.
+ */
 .liquid-glass-nav {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(244, 248, 255, 0.72) 100%
-  );
-  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.1);
-  backdrop-filter: blur(28px) saturate(210%) brightness(1.1);
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
   box-shadow:
-    inset 0 1.25px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1.25px rgba(255, 255, 255, 0.62),
-    inset 0 0 18px rgba(255, 255, 255, 0.28),
-    0 16px 38px rgba(0, 0, 0, 0.14),
-    0 2px 10px rgba(0, 0, 0, 0.06);
-  transform: translateZ(0);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.14),
+    0 2px 8px rgba(0, 0, 0, 0.07);
+  isolation: isolate;
+  overflow: visible;
+  touch-action: none;
+}
+
+/* Crisp 1px diagonal specular glass border ring (above rail, below tab links) */
+.liquid-glass-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(0, 0, 0, 0.08) 42%,
+    rgba(0, 0, 0, 0.05) 62%,
+    rgba(255, 255, 255, 0.86) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 
 [data-theme="dark"] .liquid-glass-nav {
-  background: linear-gradient(
-    180deg,
-    rgba(46, 46, 52, 0.42) 0%,
-    rgba(18, 18, 22, 0.34) 100%
-  );
-  -webkit-backdrop-filter: blur(26px) saturate(220%) brightness(1.12);
-  backdrop-filter: blur(26px) saturate(220%) brightness(1.12);
+  background: rgba(34, 34, 38, 0.64);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
   box-shadow:
-    inset 0 1.25px 0.75px rgba(255, 255, 255, 0.3),
-    inset 0 -1px 1.25px rgba(255, 255, 255, 0.08),
-    inset 0 0 18px rgba(255, 255, 255, 0.05),
-    0 20px 46px rgba(0, 0, 0, 0.56),
-    0 4px 14px rgba(0, 0, 0, 0.34);
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.05),
+    0 18px 42px rgba(0, 0, 0, 0.65),
+    0 4px 12px rgba(0, 0, 0, 0.42);
 }
 
-/* Refractive active glass lens droplet */
+[data-theme="dark"] .liquid-glass-nav::before {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0.06) 66%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+}
+
+/* Refractive active droplet pop (gentle horizontal stretch on tab settle) */
 @keyframes liquidLensPop {
   0% {
-    transform: scale3d(0.92, 0.9, 1);
-    filter: brightness(1.18);
+    transform: scale3d(0.95, 0.93, 1);
   }
   42% {
-    transform: scale3d(1.14, 1.09, 1);
-    filter: brightness(1.12);
+    transform: scale3d(1.12, 1.08, 1);
   }
   72% {
-    transform: scale3d(0.98, 0.985, 1);
-    filter: brightness(1.03);
+    transform: scale3d(0.985, 0.99, 1);
   }
   100% {
     transform: scale3d(1, 1, 1);
-    filter: brightness(1);
   }
 }
 
 @keyframes tabIconPop {
   0% {
-    transform: scale(0.82);
+    transform: scale(0.86);
   }
   50% {
-    transform: scale(1.16);
+    transform: scale(1.14);
   }
   100% {
     transform: scale(1);
   }
 }
 
+/* Inner active pill — zero nested backdrop-filter so text & glass stay razor-sharp */
 .liquid-glass-pill {
+  position: relative;
+  background: rgba(0, 0, 0, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.04);
+  animation: liquidLensPop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background-color 180ms var(--ease-ios), box-shadow 200ms var(--ease-ios);
+}
+
+.liquid-glass-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(255, 255, 255, 0.88) 54%,
-    rgba(232, 242, 255, 0.9) 100%
+    145deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.2) 48%,
+    rgba(255, 255, 255, 0.75) 100%
   );
-  -webkit-backdrop-filter: blur(12px) saturate(210%);
-  backdrop-filter: blur(12px) saturate(210%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* While holding/scrubbing, the pill turns into a raised clear magnifying droplet */
+.liquid-glass-pill[data-dragging="true"] {
+  background: rgba(255, 255, 255, 0.56);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -1.5px 2px rgba(0, 113, 227, 0.14),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.8),
-    0 6px 18px rgba(0, 0, 0, 0.13),
-    0 1px 4px rgba(0, 0, 0, 0.06);
-  animation: liquidLensPop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    inset 0 -1px 1.5px rgba(0, 0, 0, 0.06),
+    0 10px 24px rgba(0, 0, 0, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 [data-theme="dark"] .liquid-glass-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.3) 0%,
-    rgba(255, 255, 255, 0.1) 56%,
-    rgba(41, 151, 255, 0.2) 100%
-  );
+  background: rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1.5px 0.75px rgba(255, 255, 255, 0.52),
-    inset 0 -1px 2px rgba(41, 151, 255, 0.2),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.22),
-    0 8px 22px rgba(0, 0, 0, 0.44);
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+    inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.08),
+    0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .liquid-glass-pill::before {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.06) 46%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+}
+
+[data-theme="dark"] .liquid-glass-pill[data-dragging="true"] {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.14),
+    0 14px 30px rgba(0, 0, 0, 0.58),
+    0 2px 10px rgba(255, 255, 255, 0.08);
 }
 
 .tab-icon-pop {
   animation: tabIconPop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* WhatsApp-style Floating Pill Active Indicator (gentle liquid overshoot) */
-.mobile-tab-indicator {
-  transition: transform 340ms cubic-bezier(0.32, 1.18, 0.48, 1);
-  will-change: transform;
 }
 
 /* Below-the-fold rendering optimization (skips layout/paint offscreen) */
