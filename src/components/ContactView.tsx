@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Check, ExternalLink, Mail, MapPin, Phone, Send } from "lucide-react";
+import { useState } from "react";
+import { ExternalLink, Mail, MapPin, Phone, Send } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { useContactAction, useToast } from "@/components/AppShell";
 
@@ -60,23 +60,6 @@ export function ContactView() {
   const [message, setMessage] = useState("");
   const [botcheck, setBotcheck] = useState(false);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-  const sentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (sentTimerRef.current) clearTimeout(sentTimerRef.current);
-    };
-  }, []);
-
-  const clearSent = () => {
-    if (!sent) return;
-    setSent(false);
-    if (sentTimerRef.current) {
-      clearTimeout(sentTimerRef.current);
-      sentTimerRef.current = null;
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,9 +119,6 @@ export function ContactView() {
       setName("");
       setEmail("");
       setMessage("");
-      setSent(true);
-      if (sentTimerRef.current) clearTimeout(sentTimerRef.current);
-      sentTimerRef.current = setTimeout(() => setSent(false), 2800);
       notify("Message sent", "ok", "check");
     } catch {
       notify("Could not send right now — try Email or Call", "warn");
@@ -299,10 +279,7 @@ export function ContactView() {
                     required
                     disabled={sending}
                     value={name}
-                    onChange={(e) => {
-                      clearSent();
-                      setName(e.target.value);
-                    }}
+                    onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
                     className="w-full rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)] disabled:opacity-70"
                   />
@@ -325,10 +302,7 @@ export function ContactView() {
                     required
                     disabled={sending}
                     value={email}
-                    onChange={(e) => {
-                      clearSent();
-                      setEmail(e.target.value);
-                    }}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
                     className="w-full rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)] disabled:opacity-70"
                   />
@@ -351,10 +325,7 @@ export function ContactView() {
                   required
                   disabled={sending}
                   value={message}
-                  onChange={(e) => {
-                    clearSent();
-                    setMessage(e.target.value);
-                  }}
+                  onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell me about the role, team, or initiative you'd like to discuss..."
                   className="w-full resize-none rounded-[14px] bg-[var(--bg-secondary)] px-4 py-3 text-[16px] leading-relaxed outline-none transition-colors duration-150 placeholder:text-[var(--label-tertiary)] focus:bg-[var(--bg-input-focus)] disabled:opacity-70"
                 />
@@ -364,20 +335,13 @@ export function ContactView() {
                 type="submit"
                 disabled={sending}
                 aria-busy={sending}
-                className="tap-press inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3.5 text-[15.5px] font-semibold text-white transition-[background-color,opacity,transform] duration-200 disabled:cursor-wait disabled:opacity-85"
-                style={{
-                  backgroundColor: sent ? "#248a3d" : "var(--accent-blue)",
-                }}
+                className="tap-press inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3.5 text-[15.5px] font-semibold text-white disabled:cursor-default disabled:opacity-85"
+                style={{ backgroundColor: "var(--accent-blue)" }}
               >
                 {sending ? (
                   <>
                     <IOSSpinner size={16} />
                     <span>Sending...</span>
-                  </>
-                ) : sent ? (
-                  <>
-                    <Check size={16} strokeWidth={2.6} />
-                    <span>Message sent</span>
                   </>
                 ) : (
                   <>
