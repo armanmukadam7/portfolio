@@ -35,16 +35,16 @@ const themeInitScript = `
 })();
 `;
 
+const DRAWER_WRAPPER_ATTRS = {
+  "vaul-drawer-wrapper": "",
+  "data-vaul-drawer-wrapper": "",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const drawerWrapperAttrs = {
-    "vaul-drawer-wrapper": "",
-    "data-vaul-drawer-wrapper": "",
-  };
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -53,7 +53,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <div
-            {...drawerWrapperAttrs}
+            {...DRAWER_WRAPPER_ATTRS}
             className="min-h-screen"
             style={{ backgroundColor: "var(--bg-page)" }}
           >

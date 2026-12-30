@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { ExternalLink, Mail, MapPin, Phone, Send } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { useContactAction, useToast } from "@/components/AppShell";
@@ -44,6 +44,12 @@ function IOSSpinner({ size = 16 }: { size?: number }) {
   );
 }
 
+const IST_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT_CLASS =
   "w-full rounded-[14px] bg-(--bg-secondary) px-4 py-3 text-[16px] outline-none transition-colors duration-150 placeholder:text-(--label-tertiary) focus:bg-(--bg-input-focus) disabled:opacity-70";
@@ -54,9 +60,100 @@ const HAS_EMAILJS = Boolean(
   EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY
 );
 
+const ContactInfoColumn = memo(function ContactInfoColumn() {
+  const openContactAction = useContactAction();
+
+  return (
+    <div className="flex flex-col gap-4 lg:col-span-5">
+      <div
+        className="rounded-[26px] p-6"
+        style={{
+          backgroundColor: "var(--bg-elevated)",
+          boxShadow: "var(--shadow-sm)",
+        }}
+      >
+        <div
+          className="mb-3 flex items-center gap-2 text-[14px] font-medium"
+          style={{ color: "var(--label-secondary)" }}
+        >
+          <MapPin size={16} style={{ color: "var(--accent-blue)" }} />
+          <span>{PROFILE.location}</span>
+        </div>
+
+        <div className="mb-5 text-[15px] font-semibold">
+          {PROFILE.availability}
+        </div>
+
+        <div className="grid grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            onClick={() => openContactAction("call")}
+            className="tap-press flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
+            style={{ backgroundColor: "var(--bg-secondary)" }}
+          >
+            <Phone size={17} style={{ color: "var(--accent-green)" }} />
+            <span>Call</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openContactAction("email")}
+            className="tap-press flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
+            style={{ backgroundColor: "var(--bg-secondary)" }}
+          >
+            <Mail size={17} style={{ color: "var(--accent-blue)" }} />
+            <span>Email</span>
+          </button>
+          <a
+            href={PROFILE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tap-press flex flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
+            style={{ backgroundColor: "var(--bg-secondary)" }}
+          >
+            <ExternalLink size={17} style={{ color: "var(--accent-indigo)" }} />
+            <span>LinkedIn</span>
+          </a>
+        </div>
+      </div>
+
+      <div
+        className="surface-dark flex flex-1 flex-col justify-center space-y-5 rounded-[26px] p-6 text-white"
+        style={{ boxShadow: "var(--shadow-sm)" }}
+      >
+        <button
+          type="button"
+          onClick={() => openContactAction("call")}
+          className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
+        >
+          <div className="mb-1 text-[11.5px] font-semibold tracking-[0.06em] text-[#30d158] uppercase">
+            Direct Call
+          </div>
+          <div className="tabular-nums text-[17px] font-semibold">
+            {PROFILE.phone}
+          </div>
+        </button>
+
+        <div className="border-t border-white/12 pt-4">
+          <button
+            type="button"
+            onClick={() => openContactAction("email")}
+            className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
+          >
+            <div className="mb-1 text-[11.5px] font-semibold tracking-[0.06em] text-[#2997ff] uppercase">
+              Direct Email
+            </div>
+            <div className="break-all text-[17px] font-semibold">
+              {PROFILE.email}
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export function ContactView() {
   const notify = useToast();
-  const openContactAction = useContactAction();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -90,19 +187,17 @@ export function ContactView() {
     }
 
     setSending(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
-      const submittedAt =
-        new Intl.DateTimeFormat("en-IN", {
-          dateStyle: "medium",
-          timeStyle: "short",
-          timeZone: "Asia/Kolkata",
-        }).format(new Date()) + " IST";
+      const submittedAt = IST_FORMATTER.format(new Date()) + " IST";
 
       const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        signal: controller.signal,
         body: JSON.stringify({
           service_id: EMAILJS_SERVICE_ID,
           template_id: EMAILJS_TEMPLATE_ID,
@@ -125,6 +220,7 @@ export function ContactView() {
     } catch {
       notify("Could not send right now — try Email or Call", "warn");
     } finally {
+      window.clearTimeout(timeoutId);
       setSending(false);
     }
   };
@@ -146,92 +242,7 @@ export function ContactView() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
-          {/* Quick Actions & Info */}
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            <div
-              className="rounded-[26px] p-6"
-              style={{
-                backgroundColor: "var(--bg-elevated)",
-                boxShadow: "var(--shadow-sm)",
-              }}
-            >
-              <div
-                className="mb-3 flex items-center gap-2 text-[14px] font-medium"
-                style={{ color: "var(--label-secondary)" }}
-              >
-                <MapPin size={16} style={{ color: "var(--accent-blue)" }} />
-                <span>{PROFILE.location}</span>
-              </div>
-
-              <div className="mb-5 text-[15px] font-semibold">
-                {PROFILE.availability}
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => openContactAction("call")}
-                  className="tap-press flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
-                  style={{ backgroundColor: "var(--bg-secondary)" }}
-                >
-                  <Phone size={17} style={{ color: "var(--accent-green)" }} />
-                  <span>Call</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openContactAction("email")}
-                  className="tap-press flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
-                  style={{ backgroundColor: "var(--bg-secondary)" }}
-                >
-                  <Mail size={17} style={{ color: "var(--accent-blue)" }} />
-                  <span>Email</span>
-                </button>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tap-press flex flex-col items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[12.5px] font-semibold"
-                  style={{ backgroundColor: "var(--bg-secondary)" }}
-                >
-                  <ExternalLink size={17} style={{ color: "var(--accent-indigo)" }} />
-                  <span>LinkedIn</span>
-                </a>
-              </div>
-            </div>
-
-            <div
-              className="surface-dark flex flex-1 flex-col justify-center space-y-5 rounded-[26px] p-6 text-white"
-              style={{ boxShadow: "var(--shadow-sm)" }}
-            >
-              <button
-                type="button"
-                onClick={() => openContactAction("call")}
-                className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
-              >
-                <div className="mb-1 text-[11.5px] font-semibold tracking-[0.06em] text-[#30d158] uppercase">
-                  Direct Call
-                </div>
-                <div className="tabular-nums text-[17px] font-semibold">
-                  {PROFILE.phone}
-                </div>
-              </button>
-
-              <div className="border-t border-white/12 pt-4">
-                <button
-                  type="button"
-                  onClick={() => openContactAction("email")}
-                  className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
-                >
-                  <div className="mb-1 text-[11.5px] font-semibold tracking-[0.06em] text-[#2997ff] uppercase">
-                    Direct Email
-                  </div>
-                  <div className="break-all text-[17px] font-semibold">
-                    {PROFILE.email}
-                  </div>
-                </button>
-              </div>
-            </div>
-          </div>
+          <ContactInfoColumn />
 
           {/* Clean Borderless Contact Form */}
           <div

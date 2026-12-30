@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { CheckCircle2, ShieldCheck, X } from "lucide-react";
 import { Drawer } from "vaul";
 import type { CaseStudy } from "@/data/portfolio";
-import { useInstantRouter } from "@/components/AppShell";
+import { useNavigate } from "@/components/AppShell";
 import { CaseVisual } from "@/components/CaseVisual";
 
 interface CaseStudyDrawerProps {
@@ -13,7 +13,7 @@ interface CaseStudyDrawerProps {
 }
 
 export function CaseStudyDrawer({ item, onClose }: CaseStudyDrawerProps) {
-  const { navigate } = useInstantRouter();
+  const navigate = useNavigate();
   const discussTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {

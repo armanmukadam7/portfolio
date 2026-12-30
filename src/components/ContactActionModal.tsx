@@ -7,6 +7,9 @@ import * as m from "motion/react-m";
 import { PROFILE } from "@/data/portfolio";
 import { IOS_EASE } from "@/lib/motion";
 
+const TEL_HREF = `tel:${PROFILE.phone.replace(/[^\d+]/g, "")}`;
+const MAIL_HREF = `mailto:${PROFILE.email}`;
+
 export type ContactActionKind = "call" | "email";
 
 interface ContactActionModalProps {
@@ -35,8 +38,6 @@ export const ContactActionModal = memo(function ContactActionModal({
   }, [kind, onClose]);
 
   const isCall = kind === "call";
-  const telHref = `tel:${PROFILE.phone.replace(/[^\d+]/g, "")}`;
-  const mailHref = `mailto:${PROFILE.email}`;
   const value = isCall ? PROFILE.phone : PROFILE.email;
 
   const handleCopy = useCallback(async () => {
@@ -119,7 +120,7 @@ export const ContactActionModal = memo(function ContactActionModal({
               </div>
 
               <a
-                href={isCall ? telHref : mailHref}
+                href={isCall ? TEL_HREF : MAIL_HREF}
                 onClick={onClose}
                 className="flex w-full items-center justify-center gap-2 border-t px-4 py-3.5 text-[16px] font-semibold transition-colors active:opacity-70"
                 style={{

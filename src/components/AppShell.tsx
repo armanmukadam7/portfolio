@@ -121,18 +121,10 @@ export function useContactAction() {
   return useContext(ContactActionContext);
 }
 
-interface InstantRouterValue {
-  activeRoute: string;
-  navigate: (href: string) => void;
-}
+const NavigateContext = createContext<(href: string) => void>(() => {});
 
-const InstantRouterContext = createContext<InstantRouterValue>({
-  activeRoute: "/home",
-  navigate: () => { },
-});
-
-export function useInstantRouter() {
-  return useContext(InstantRouterContext);
+export function useNavigate() {
+  return useContext(NavigateContext);
 }
 
 export const AppLink = memo(function AppLink({
@@ -141,7 +133,7 @@ export const AppLink = memo(function AppLink({
   children,
   ...rest
 }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
-  const { navigate } = useInstantRouter();
+  const navigate = useNavigate();
 
   const knownHref = normalizeAppRoute(href);
   const resolvedHref = knownHref ? withBasePath(knownHref) : href;
@@ -199,7 +191,7 @@ const SiteFooter = memo(function SiteFooter() {
   );
 });
 
-function renderRouteView(route: AppRoute) {
+const RouteView = memo(function RouteView({ route }: { route: AppRoute }) {
   switch (route) {
     case "/home":
       return <OverviewView />;
@@ -214,7 +206,48 @@ function renderRouteView(route: AppRoute) {
     case "/contact":
       return <ContactView />;
   }
-}
+});
+
+const RoutePane = memo(function RoutePane({
+  route,
+  isActive,
+}: {
+  route: AppRoute;
+  isActive: boolean;
+}) {
+  return (
+    <div
+      hidden={!isActive}
+      className={isActive ? "page-transition" : undefined}
+    >
+      <RouteView route={route} />
+    </div>
+  );
+});
+
+const MainContent = memo(function MainContent({
+  activeKnownRoute,
+  mountedRoutes,
+  fallback,
+}: {
+  activeKnownRoute: AppRoute | null;
+  mountedRoutes: AppRoute[];
+  fallback: React.ReactNode;
+}) {
+  return (
+    <main id="main-content" className="flex-1" tabIndex={-1}>
+      {activeKnownRoute
+        ? mountedRoutes.map((route) => (
+            <RoutePane
+              key={route}
+              route={route}
+              isActive={route === activeKnownRoute}
+            />
+          ))
+        : fallback}
+    </main>
+  );
+});
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const rawPathname = usePathname() || "/";
@@ -231,6 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     null
   );
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noticeIdRef = useRef(0);
   const activeRouteRef = useRef<string>(initialRoute);
 
   // Pre-warm lazy route chunks after first paint so mobile tab taps are instant (<1ms)
@@ -301,7 +335,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const notify = useCallback<NotifyFn>((message, tone = "ok", icon) => {
-    setNotice({ id: Date.now(), message, tone, icon });
+    noticeIdRef.current += 1;
+    setNotice({ id: noticeIdRef.current, message, tone, icon });
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setNotice(null), 2800);
   }, []);
@@ -325,17 +360,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
-  const routerValue = useMemo<InstantRouterValue>(
-    () => ({ activeRoute, navigate }),
-    [activeRoute, navigate]
+  const activeKnownRoute = useMemo(
+    () => normalizeAppRoute(activeRoute),
+    [activeRoute]
   );
-
-  const activeKnownRoute = normalizeAppRoute(activeRoute);
 
   return (
     <ToastContext.Provider value={notify}>
       <ContactActionContext.Provider value={openContactAction}>
-        <InstantRouterContext.Provider value={routerValue}>
+        <NavigateContext.Provider value={navigate}>
           <MotionConfig reducedMotion="user">
             <LazyMotion features={domAnimation} strict>
               <div className="flex min-h-screen flex-col pb-24 sm:pb-0">
@@ -343,25 +376,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Skip to content
                 </a>
                 <DynamicIsland notice={notice} />
-                <Navbar onThemeToggled={handleThemeToggled} />
-                <main id="main-content" className="flex-1" tabIndex={-1}>
-                  {activeKnownRoute ? (
-                    mountedRoutes.map((route) => {
-                      const isActive = route === activeKnownRoute;
-                      return (
-                        <div
-                          key={route}
-                          hidden={!isActive}
-                          className={isActive ? "page-transition" : undefined}
-                        >
-                          {renderRouteView(route)}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    children
-                  )}
-                </main>
+                <Navbar
+                  activeRoute={activeRoute}
+                  onThemeToggled={handleThemeToggled}
+                />
+                <MainContent
+                  activeKnownRoute={activeKnownRoute}
+                  mountedRoutes={mountedRoutes}
+                  fallback={children}
+                />
                 <SiteFooter />
                 <ContactActionModal
                   kind={contactAction}
@@ -371,7 +394,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </LazyMotion>
           </MotionConfig>
-        </InstantRouterContext.Provider>
+        </NavigateContext.Provider>
       </ContactActionContext.Provider>
     </ToastContext.Provider>
   );

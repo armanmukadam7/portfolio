@@ -36,7 +36,13 @@ function SegmentedControlInner<T extends string>({
     const idx = Math.max(0, options.indexOf(value));
     const btn = tabRefs.current[idx];
     if (!btn) return;
-    setPill({ left: btn.offsetLeft, width: btn.offsetWidth });
+    const left = btn.offsetLeft;
+    const width = btn.offsetWidth;
+    setPill((prev) =>
+      prev && prev.left === left && prev.width === width
+        ? prev
+        : { left, width }
+    );
   }, [options, value]);
 
   useIsomorphicLayoutEffect(() => {

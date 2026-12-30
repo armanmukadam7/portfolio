@@ -196,7 +196,6 @@ button {
 
 .page-transition {
   animation: pageEnter 140ms var(--ease-ios) both;
-  will-change: transform, opacity;
 }
 
 /* WhatsApp / iOS 26 Liquid Glass Floating Dock (ultra-transparent, borderless) */
@@ -281,7 +280,6 @@ button {
     0 6px 18px rgba(0, 0, 0, 0.13),
     0 1px 4px rgba(0, 0, 0, 0.06);
   animation: liquidLensPop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, filter;
 }
 
 [data-theme="dark"] .liquid-glass-pill {

@@ -11,11 +11,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
-import {
-  AppLink,
-  useContactAction,
-  useInstantRouter,
-} from "@/components/AppShell";
+import { AppLink, useContactAction } from "@/components/AppShell";
 import { useTheme } from "@/components/ThemeProvider";
 import { BASE_PATH } from "@/lib/utils";
 
@@ -42,6 +38,7 @@ function isRouteActive(pathname: string, href: string) {
 }
 
 interface NavbarProps {
+  activeRoute: string;
   onThemeToggled: (nextTheme: "light" | "dark") => void;
 }
 
@@ -114,8 +111,10 @@ const MobileTabBar = memo(function MobileTabBar({
   );
 });
 
-export const Navbar = memo(function Navbar({ onThemeToggled }: NavbarProps) {
-  const { activeRoute } = useInstantRouter();
+export const Navbar = memo(function Navbar({
+  activeRoute,
+  onThemeToggled,
+}: NavbarProps) {
   const openContactAction = useContactAction();
   const { theme, toggleTheme } = useTheme();
 
