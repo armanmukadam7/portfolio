@@ -47,7 +47,7 @@ export const PROFILE = {
   availability: "Open to Project Manager & Delivery Lead Roles",
   email: "armannmukadam@gmail.com",
   phone: "+91 98200 00000",
-  linkedin: "https://linkedin.com/in/armanmukadam",
+  linkedin: "https://www.linkedin.com/in/arman-mukadam-b24088223?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
   heroMetrics: [
     { value: "96%", label: "On-Time Milestone Delivery" },
     { value: "18+", label: "Cross-Functional Releases Shipped" },
