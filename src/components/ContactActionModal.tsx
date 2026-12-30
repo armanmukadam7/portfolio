@@ -25,6 +25,9 @@ export const ContactActionModal = memo(function ContactActionModal({
 }: ContactActionModalProps) {
   useEffect(() => {
     if (!kind) return;
+    // Lock background scroll without layout shift: compensate for the hidden
+    // vertical scrollbar width on body padding (avoids conflicting with vaul's
+    // own scroll-lock compensation in CaseStudyDrawer).
     const prevOverflow = document.body.style.overflow;
     const prevPaddingRight = document.body.style.paddingRight;
     const scrollbarWidth =
